@@ -6,6 +6,7 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -114,6 +115,29 @@ public class VacationDetails extends AppCompatActivity {
                 this.finish();
             }
         }
+
+        if (item.getItemId() == R.id.vacationdelete) {
+            List<Excursion> excursions = repository.getmAllExcursions();
+            boolean hasExcursion = false;
+            for (Excursion e : excursions) {
+                if (e.getVacationID() == vacationID) {
+                    hasExcursion = true;
+                    break;
+                }
+            }
+
+            if (hasExcursion) {
+                Toast.makeText(this, "Unable to delete, vacation has an associated excursion.",
+                        Toast.LENGTH_LONG).show();
+            } else {
+                Vacation vacation = new Vacation(vacationID, title, hotel, startDate, endDate);
+                repository.delete(vacation);
+                Toast.makeText(this, "Vacation deleted", Toast.LENGTH_SHORT).show();
+                this.finish();
+            }
+        }
         return true;
+
+
     }
 }
