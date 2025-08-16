@@ -13,10 +13,14 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.d308vacation.Database.Repository;
+import com.example.d308vacation.Entities.Excursion;
+import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 public class VacationList extends AppCompatActivity {
+    private Repository repository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +53,16 @@ public class VacationList extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId()==R.id.sample) {
-            Toast.makeText(VacationList.this,"input sample data",Toast.LENGTH_LONG).show();
+            repository = new Repository(getApplication());
+            //Toast.makeText(VacationList.this,"input sample data",Toast.LENGTH_LONG).show();
+            Vacation vacation = new Vacation(0, "Japan", "Hyatt", "08/15/2025", "08/25/2025");
+            repository.insert(vacation);
+            vacation = new Vacation(0, "Maldives", "Marriott", "03/01/2026", "03/10/2026");
+            repository.insert(vacation);
+            Excursion excursion = new Excursion("Snorkeling", 0, 1, "08/20/2025");
+            repository.insert(excursion);
+            excursion = new Excursion("Guided Tour", 0, 2, "03/04/2026");
+            repository.insert(excursion);
             return true;
         }
         if(item.getItemId()==android.R.id.home){

@@ -12,8 +12,8 @@ public class Excursion {
     private String excursionDate;
 
     public Excursion(String excursionTitle, int excursionID, int vacationID, String excursionDate) {
-        this.excursionTitle = excursionTitle;
         this.excursionID = excursionID;
+        this.excursionTitle = excursionTitle;
         this.vacationID = vacationID;
         this.excursionDate = excursionDate;
     }
