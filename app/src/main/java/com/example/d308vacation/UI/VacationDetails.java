@@ -16,9 +16,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.d308vacation.Database.Repository;
+import com.example.d308vacation.Entities.Excursion;
 import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
+import java.sql.Array;
+import java.util.ArrayList;
+import java.util.List;
 
 public class VacationDetails extends AppCompatActivity {
 
@@ -81,7 +86,11 @@ public class VacationDetails extends AppCompatActivity {
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        excursionAdapter.setExcursions(repository.getmAllExcursions());
+        List<Excursion> filteredExcursions = new ArrayList<>();
+        for (Excursion e : repository.getmAllExcursions()) {
+            if (e.getVacationID() == vacationID) filteredExcursions.add(e);
+        }
+        excursionAdapter.setExcursions(filteredExcursions);
     }
 
     public boolean onCreateOptionsMenu(Menu menu) {
@@ -96,6 +105,13 @@ public class VacationDetails extends AppCompatActivity {
                 if(repository.getmAllVacations().size() == 0) vacationID = 1;
                 else vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() -1).getVacationID() + 1;
                 vacation = new Vacation(vacationID, editTitle.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
+                repository.insert(vacation);
+                this.finish();
+            }
+            else {
+                vacation = new Vacation(vacationID, editTitle.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
+                repository.update(vacation);
+                this.finish();
             }
         }
         return true;
