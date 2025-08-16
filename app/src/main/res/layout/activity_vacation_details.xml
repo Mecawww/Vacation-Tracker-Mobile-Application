@@ -8,7 +8,8 @@
     tools:context=".UI.VacationDetails">
 
     <ScrollView
-        android:layout_width="match_parent"
+        android:id="@+id/scrollView"
+        android:layout_width="409dp"
         android:layout_height="200dp"
         android:layout_marginTop="20dp"
         android:background="#2A92A8"
@@ -32,9 +33,63 @@
                     android:text="Title: " />
 
                 <EditText
-                    android:id="@+id/title"
+                    android:id="@+id/titletext"
                     android:layout_width="wrap_content"
-                    android:layout_height="50dp" />
+                    android:layout_height="50dp"
+                    android:hint="Destination" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:padding="10dp"
+                    android:text="Hotel: " />
+
+                <EditText
+                    android:id="@+id/hoteltext"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:hint="Brand" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:padding="10dp"
+                    android:text="Start Date: "/>
+
+                <EditText
+                    android:id="@+id/starttext"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:hint="mm/dd/yyyy"/>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:padding="10dp"
+                    android:text="End Date: "/>
+
+                <EditText
+                    android:id="@+id/endtext"
+                    android:layout_width="wrap_content"
+                    android:layout_height="50dp"
+                    android:hint="mm/dd/yyyy"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
@@ -51,4 +106,13 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="1.0"
         app:srcCompat="@drawable/baseline_add_24" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/excursionrecyclerview"
+        android:layout_width="409dp"
+        android:layout_height="453dp"
+        tools:layout_editor_absoluteX="2dp"
+        tools:layout_editor_absoluteY="220dp"
+        app:layout_constraintTop_toBottomOf="@+id/scrollView"
+        app:layout_constraintLeft_toLeftOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
