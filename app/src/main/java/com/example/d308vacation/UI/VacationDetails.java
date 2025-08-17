@@ -120,7 +120,12 @@ public class VacationDetails extends AppCompatActivity {
         });
         RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
         repository = new Repository(getApplication());
-        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
+        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(
+                this,
+                        vacationID,
+                        editStartDate.getText().toString(),
+                        editEndDate.getText().toString()
+        );
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         List<Excursion> filteredExcursions = new ArrayList<>();
@@ -280,6 +285,23 @@ public class VacationDetails extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        List<Excursion> filteredExcursions = new ArrayList<>();
+        for (Excursion e : repository.getmAllExcursions()) {
+            if (e.getVacationID() == vacationID) {
+                filteredExcursions.add(e);
+            }
+        }
+
+        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
+        ExcursionAdapter excursionAdapter = new ExcursionAdapter(this, vacationID, startDate, endDate);
+        recyclerView.setAdapter(excursionAdapter);
+        excursionAdapter.setExcursions(filteredExcursions);
     }
 
 }

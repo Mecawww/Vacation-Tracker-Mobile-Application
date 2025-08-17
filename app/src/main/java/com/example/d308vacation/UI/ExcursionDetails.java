@@ -51,6 +51,9 @@ public class ExcursionDetails extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_excursion_details);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayHomeAsUpEnabled(false);
+        }
 
         repository = new Repository(getApplication());
 
@@ -74,17 +77,6 @@ public class ExcursionDetails extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
-        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview2);
-        final ExcursionAdapter excursionAdapter = new ExcursionAdapter(this);
-        recyclerView.setAdapter(excursionAdapter);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
-
-        List<Excursion> filteredExcursions = new ArrayList<>();
-        for (Excursion e : repository.getAssociatedExcursions(vacationID)) {
-            filteredExcursions.add(e);
-        }
-        excursionAdapter.setExcursions(filteredExcursions);
     }
 
     private void showDatePickerDialog(final EditText target) {
