@@ -72,7 +72,9 @@
                     android:id="@+id/starttext"
                     android:layout_width="wrap_content"
                     android:layout_height="50dp"
-                    android:hint="mm/dd/yyyy"/>
+                    android:hint="Start Date"
+                    android:focusable="false"
+                    android:clickable="true"/>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -89,7 +91,9 @@
                     android:id="@+id/endtext"
                     android:layout_width="wrap_content"
                     android:layout_height="50dp"
-                    android:hint="mm/dd/yyyy"/>
+                    android:hint="End Date"
+                    android:focusable="false"
+                    android:clickable="true"/>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
