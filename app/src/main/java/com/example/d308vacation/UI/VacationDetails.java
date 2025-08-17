@@ -1,6 +1,12 @@
 package com.example.d308vacation.UI;
 
+import android.Manifest;
 import android.content.Intent;
+import android.app.PendingIntent;
+import android.app.AlarmManager;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -54,6 +60,13 @@ public class VacationDetails extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_vacation_details);
 
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        1);
+            }
+        }
 
         FloatingActionButton fab = findViewById(R.id.floatingActionButton2);
 
@@ -72,14 +85,14 @@ public class VacationDetails extends AppCompatActivity {
         editStartDate.setText(startDate);
         editEndDate.setText(endDate);
 
-        editStartDate.setOnClickListener(new View.OnClickListener(){
+        editStartDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showDatePickerDialog(editStartDate);
             }
         });
 
-        editEndDate.setOnClickListener(new View.OnClickListener(){
+        editEndDate.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showDatePickerDialog(editEndDate);
@@ -119,15 +132,15 @@ public class VacationDetails extends AppCompatActivity {
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(this,
                 new DatePickerDialog.OnDateSetListener() {
-            @Override
-            public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
-                String date = String.format("%02d/%02d/%04d", month + 1, dayOfMonth, year);
-                target.setText(date);
-            }
-        },
-        calendar.get(Calendar.YEAR),
-        calendar.get(Calendar.MONTH),
-        calendar.get(Calendar.DAY_OF_MONTH)
+                    @Override
+                    public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
+                        String date = String.format("%02d/%02d/%04d", month + 1, dayOfMonth, year);
+                        target.setText(date);
+                    }
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
         );
 
         datePickerDialog.show();
@@ -155,29 +168,77 @@ public class VacationDetails extends AppCompatActivity {
         return true;
     }
 
+    private void vacationNotify(String dateStr, String vacationTitle, String type) {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy", Locale.US);
+            Date date = sdf.parse(dateStr);
+
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(date);
+            calendar.set(Calendar.HOUR_OF_DAY, 9);
+            calendar.set(Calendar.MINUTE, 0);
+            calendar.set(Calendar.SECOND, 0);
+
+            Intent intent = new Intent(this, MyReceiver.class);
+            intent.putExtra("title", vacationTitle);
+            intent.putExtra("type", type);
+
+            int requestCode = (vacationTitle + type).hashCode();
+
+            PendingIntent pendingIntent = PendingIntent.getBroadcast(
+                    this,
+                    requestCode,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
+
+            AlarmManager alarmManager = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+            if (alarmManager != null) {
+                alarmManager.set(
+                        AlarmManager.RTC_WAKEUP,
+                        calendar.getTimeInMillis(),
+                        pendingIntent
+                );
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            Toast.makeText(this, "Failed to set notification.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public boolean onOptionsItemSelected(MenuItem item) {
-        if(item.getItemId()== R.id.vacationsave){
+        if (item.getItemId() == R.id.vacationsave) {
 
             String start = editStartDate.getText().toString();
             String end = editEndDate.getText().toString();
 
-            if(!validateDates(start, end)) {
+            if (!validateDates(start, end)) {
                 return true;
             }
 
             Vacation vacation;
-            if(vacationID == -1) {
-                if(repository.getmAllVacations().size() == 0) vacationID = 1;
-                else vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() -1).getVacationID() + 1;
+            if (vacationID == -1) {
+                if (repository.getmAllVacations().size() == 0) vacationID = 1;
+                else
+                    vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() - 1).getVacationID() + 1;
                 vacation = new Vacation(vacationID, editTitle.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
                 repository.insert(vacation);
                 this.finish();
-            }
-            else {
+            } else {
                 vacation = new Vacation(vacationID, editTitle.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
                 repository.update(vacation);
                 this.finish();
             }
+            return true;
+        }
+
+        if (item.getItemId() == R.id.vacationnotify) {
+            vacationNotify(editStartDate.getText().toString(), editTitle.getText().toString(), "Start");
+            vacationNotify(editEndDate.getText().toString(), editTitle.getText().toString(), "End");
+
+            Toast.makeText(this, "Vacation Notification Set!", Toast.LENGTH_SHORT).show();
+
+            return true;
         }
 
         if (item.getItemId() == R.id.vacationdelete) {
@@ -199,9 +260,23 @@ public class VacationDetails extends AppCompatActivity {
                 Toast.makeText(this, "Vacation deleted", Toast.LENGTH_SHORT).show();
                 this.finish();
             }
+            return true;
         }
-        return true;
 
+        if (item.getItemId() == R.id.vacationshare) {
+            String shareText = "Vacation: " + editTitle.getText().toString() +
+                    "\nHotel: " + editHotel.getText().toString() +
+                    "\nStart Date: " + editStartDate.getText().toString() +
+                    "\nEnd Date: " + editEndDate.getText().toString();
 
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
+
+            startActivity(Intent.createChooser(shareIntent, "Share Vacation Information"));
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
+
 }
