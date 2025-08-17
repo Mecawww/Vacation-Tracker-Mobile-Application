@@ -38,10 +38,12 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.Excu
                     int position = getBindingAdapterPosition();
                     final Excursion current = mExcursions.get(position);
                     Intent intent = new Intent(context, ExcursionDetails.class);
-                    intent.putExtra("id", current.getExcursionID());
+                    intent.putExtra("excursionID", current.getExcursionID());
                     intent.putExtra("title", current.getExcursionTitle());
                     intent.putExtra("vacationID", current.getVacationID());
                     intent.putExtra("excursionDate", current.getExcursionDate());
+                   // intent.putExtra("vacationStart",  );
+                  //  intent.putExtra("vacationEnd", /* fetch from repository */);
                     context.startActivity(intent);
 
                 }
