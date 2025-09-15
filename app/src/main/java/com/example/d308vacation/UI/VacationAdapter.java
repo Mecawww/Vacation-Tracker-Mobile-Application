@@ -6,6 +6,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Filter;
+import android.widget.Filterable;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -13,10 +15,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.R;
 
+import java.util.ArrayList;
 import java.util.List;
 
-public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.VacationViewHolder>{
+public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.VacationViewHolder> implements Filterable {
     private List<Vacation> mVacations;
+    private List<Vacation> mVacationsFull;
     private final Context context;
     private final LayoutInflater mInflater;
 
@@ -78,7 +82,40 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
 
     public void setVacations(List<Vacation> vacations) {
         mVacations = vacations;
+        mVacationsFull = new ArrayList<>(vacations);
         notifyDataSetChanged();
     }
+
+    @Override
+    public Filter getFilter() {
+        return vacationFilter;
+    }
+
+    private final Filter vacationFilter = new Filter() {
+        @Override
+        protected FilterResults performFiltering(CharSequence constraint) {
+            List<Vacation> filteredList = new ArrayList<>();
+            if (constraint == null || constraint.length() == 0) {
+                filteredList.addAll(mVacationsFull);
+            } else {
+                String filterPattern = constraint.toString().toLowerCase().trim();
+                for (Vacation vacation : mVacationsFull) {
+                    if (vacation.getVacationTitle().toLowerCase().contains(filterPattern)) {
+                        filteredList.add(vacation);
+                    }
+                }
+            }
+            FilterResults results = new FilterResults();
+            results.values = filteredList;
+            return results;
+        }
+
+        @Override
+        protected void publishResults (CharSequence constraint, FilterResults results) {
+            mVacations.clear();
+            mVacations.addAll((List) results.values);
+            notifyDataSetChanged();
+        }
+    };
 
 }

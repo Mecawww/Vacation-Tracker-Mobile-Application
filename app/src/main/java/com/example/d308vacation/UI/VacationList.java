@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.appcompat.widget.SearchView;
 
 import com.example.d308vacation.Database.Repository;
 import com.example.d308vacation.Entities.Excursion;
@@ -21,10 +22,13 @@ import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class VacationList extends AppCompatActivity {
     private Repository repository;
+    private VacationAdapter vacationAdapter;
+    private List<Vacation> allVacations = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,8 +47,8 @@ public class VacationList extends AppCompatActivity {
 
         RecyclerView recyclerView = findViewById(R.id.recyclerview);
         repository = new Repository(getApplication());
-        List<Vacation> allVacations = repository.getmAllVacations();
-        final VacationAdapter vacationAdapter = new VacationAdapter(this);
+        allVacations = repository.getmAllVacations();
+        vacationAdapter = new VacationAdapter(this);
         recyclerView.setAdapter(vacationAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         vacationAdapter.setVacations(allVacations);
@@ -59,17 +63,43 @@ public class VacationList extends AppCompatActivity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu){
         getMenuInflater().inflate(R.menu.menu_vacation_list, menu);
+
+        MenuItem searchItem = menu.findItem(R.id.action_search);
+        SearchView searchView = (SearchView) searchItem.getActionView();
+        searchView.setQueryHint("Search vacations..");
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                filterVacations(query);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                filterVacations(newText);
+                return true;
+            }
+        });
+
         return true;
+    }
+
+    private void filterVacations(String query) {
+        List<Vacation> filteredList = new ArrayList<>();
+        for (Vacation vacation : allVacations) {
+            if (vacation.getVacationTitle().toLowerCase().contains(query.toLowerCase()) ||
+                vacation.getVacationHotel().toLowerCase().contains(query.toLowerCase())) {
+                filteredList.add(vacation);
+            }
+        }
+        vacationAdapter.setVacations(filteredList);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        List<Vacation> allVacations = repository.getmAllVacations();
-        RecyclerView recyclerView = findViewById(R.id.recyclerview);
-        final VacationAdapter vacationAdapter = new VacationAdapter(this);
-        recyclerView.setAdapter(vacationAdapter);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        allVacations = repository.getmAllVacations();
         vacationAdapter.setVacations(allVacations);
     }
 
@@ -86,6 +116,9 @@ public class VacationList extends AppCompatActivity {
             repository.insert(excursion);
             excursion = new Excursion("Guided Tour", 0, 2, "03/04/2026");
             repository.insert(excursion);
+
+            allVacations = repository.getmAllVacations();
+            vacationAdapter.setVacations(allVacations);
             return true;
         }
         if(item.getItemId()==android.R.id.home){
