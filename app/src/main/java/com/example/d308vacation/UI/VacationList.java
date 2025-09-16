@@ -125,6 +125,12 @@ public class VacationList extends AppCompatActivity {
             this.finish();
             return true;
         }
+
+        if(item.getItemId()== R.id.action_report) {
+            Intent intent = new Intent(VacationList.this, ReportActivity.class);
+            startActivity(intent);
+            return true;
+        }
         return true;
     }
 }
