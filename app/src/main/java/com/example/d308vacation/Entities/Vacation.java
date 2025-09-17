@@ -4,20 +4,21 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "vacations")
-public class Vacation {
+public class Vacation extends TripItem {
 
     @PrimaryKey(autoGenerate = true)
     public int vacationID;
-    private String vacationTitle;
     private String vacationHotel;
-    private String startDate;
     private String endDate;
 
-    public Vacation(int vacationID, String vacationTitle, String vacationHotel, String startDate, String endDate) {
+    public Vacation() {
+        super();
+    }
+
+    public Vacation(int vacationID, String title, String vacationHotel, String startDate, String endDate) {
+        super(title, startDate);
         this.vacationID = vacationID;
-        this.vacationTitle = vacationTitle;
         this.vacationHotel = vacationHotel;
-        this.startDate = startDate;
         this.endDate = endDate;
     }
 
@@ -30,11 +31,11 @@ public class Vacation {
     }
 
     public String getVacationTitle() {
-        return vacationTitle;
+        return getTitle();
     }
 
-    public void setVacationTitle(String vacationTitle) {
-        this.vacationTitle = vacationTitle;
+    public void setVacationTitle(String title) {
+        setTitle(title);
     }
 
     public String getVacationHotel() {
@@ -45,13 +46,9 @@ public class Vacation {
         this.vacationHotel = vacationHotel;
     }
 
-    public String getStartDate() {
-        return startDate;
-    }
+    public String getStartDate() {return getDate();}
 
-    public void setStartDate(String startDate) {
-        this.startDate = startDate;
-    }
+    public void setStartDate(String startDate) {setDate(startDate);}
 
     public String getEndDate() {
         return endDate;
@@ -59,5 +56,9 @@ public class Vacation {
 
     public void setEndDate(String endDate) {
         this.endDate = endDate;
+    }
+
+    public String getDetails() {
+        return "Vacation: " + getTitle() + " at " + vacationHotel + " from " + getDate() + " to " + endDate;
     }
 }

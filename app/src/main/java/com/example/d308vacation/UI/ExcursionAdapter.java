@@ -45,9 +45,9 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.Excu
                     final Excursion current = mExcursions.get(position);
                     Intent intent = new Intent(context, ExcursionDetails.class);
                     intent.putExtra("excursionID", current.getExcursionID());
-                    intent.putExtra("title", current.getExcursionTitle());
+                    intent.putExtra("title", current.getTitle()); //Polymorphism demonstrated here
                     intent.putExtra("vacationID", vacationID);
-                    intent.putExtra("excursionDate", current.getExcursionDate());
+                    intent.putExtra("excursionDate", current.getDate()); //Polymorphism demonstrated here
                     intent.putExtra("vacationStart", startDate);
                     intent.putExtra("vacationEnd", endDate);
                     context.startActivity(intent);
@@ -68,8 +68,7 @@ public class ExcursionAdapter extends RecyclerView.Adapter<ExcursionAdapter.Excu
     public void onBindViewHolder(@NonNull ExcursionAdapter.ExcursionViewHolder holder, int position) {
         if (mExcursions != null) {
             Excursion current = mExcursions.get(position);
-            String title = current.getExcursionTitle();
-            int vacationID = current.getVacationID();
+            String title = current.getTitle();
             holder.excursionItemView.setText(title);
         } else {
             holder.excursionItemView.setText("No excursion title");

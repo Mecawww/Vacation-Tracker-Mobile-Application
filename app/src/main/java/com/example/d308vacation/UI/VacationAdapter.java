@@ -44,9 +44,9 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
                     final Vacation current = mVacations.get(position);
                     Intent intent = new Intent(context,VacationDetails.class);
                     intent.putExtra("id", current.getVacationID());
-                    intent.putExtra("title", current.getVacationTitle());
+                    intent.putExtra("title", current.getTitle());  //Polymorphism demonstrated here
                     intent.putExtra("hotel", current.getVacationHotel());
-                    intent.putExtra("startdate", current.getStartDate());
+                    intent.putExtra("startdate", current.getDate()); //Polymorphism demonstrated here
                     intent.putExtra("enddate", current.getEndDate());
                     context.startActivity(intent);
                 }
@@ -65,7 +65,7 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
     public void onBindViewHolder(@NonNull VacationAdapter.VacationViewHolder holder, int position) {
         if (mVacations != null) {
             Vacation current = mVacations.get(position);
-            String title = current.getVacationTitle();
+            String title = current.getTitle();
             holder.vacationItemView.setText(title);
         } else {
             holder.vacationItemView.setText("No vacation title");
@@ -100,7 +100,7 @@ public class VacationAdapter extends RecyclerView.Adapter<VacationAdapter.Vacati
             } else {
                 String filterPattern = constraint.toString().toLowerCase().trim();
                 for (Vacation vacation : mVacationsFull) {
-                    if (vacation.getVacationTitle().toLowerCase().contains(filterPattern)) {
+                    if (vacation.getTitle().toLowerCase().contains(filterPattern)) {
                         filteredList.add(vacation);
                     }
                 }

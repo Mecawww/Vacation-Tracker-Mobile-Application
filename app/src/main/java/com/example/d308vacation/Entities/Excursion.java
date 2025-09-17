@@ -4,26 +4,27 @@ import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "excursions")
-public class Excursion {
+public class Excursion extends TripItem {
     @PrimaryKey(autoGenerate = true)
     private int excursionID;
-    private String excursionTitle;
     private int vacationID;
-    private String excursionDate;
 
-    public Excursion(String excursionTitle, int excursionID, int vacationID, String excursionDate) {
+    public Excursion() {
+        super();
+    }
+
+    public Excursion(String title, int excursionID, int vacationID, String date) {
+        super(title, date);
         this.excursionID = excursionID;
-        this.excursionTitle = excursionTitle;
         this.vacationID = vacationID;
-        this.excursionDate = excursionDate;
     }
 
     public String getExcursionDate() {
-        return excursionDate;
+        return getDate();
     }
 
-    public void setExcursionDate(String excursionDate) {
-        this.excursionDate = excursionDate;
+    public void setExcursionDate(String date) {
+        setDate(date);
     }
 
     public int getVacationID() {
@@ -35,11 +36,11 @@ public class Excursion {
     }
 
     public String getExcursionTitle() {
-        return excursionTitle;
+        return getTitle();
     }
 
-    public void setExcursionTitle(String excursionTitle) {
-        this.excursionTitle = excursionTitle;
+    public void setExcursionTitle(String title) {
+        setTitle(title);
     }
 
     public int getExcursionID() {
@@ -48,5 +49,10 @@ public class Excursion {
 
     public void setExcursionID(int excursionID) {
         this.excursionID = excursionID;
+    }
+
+    @Override
+    public String getDetails() {
+        return "Excursion: " + getTitle() + " on " + getDate();
     }
 }

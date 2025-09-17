@@ -167,10 +167,7 @@ public class ExcursionDetails extends AppCompatActivity {
             List<Excursion> currentExcursions = repository.getAssociatedExcursions(vacationID);
 
             if (excursionID == -1) {
-                if (currentExcursions.isEmpty()) excursionID = 1;
-                else excursionID = currentExcursions.get(currentExcursions.size() - 1).getExcursionID() + 1;
-
-                excursion = new Excursion(title, excursionID, vacationID, date);
+                excursion = new Excursion(title, 0, vacationID, date);
                 repository.insert(excursion);
                 this.finish();
             } else {

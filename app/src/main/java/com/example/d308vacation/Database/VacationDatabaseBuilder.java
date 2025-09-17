@@ -11,7 +11,7 @@ import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.dao.ExcursionDAO;
 import com.example.d308vacation.dao.VacationDAO;
 
-@Database(entities = {Vacation.class, Excursion.class}, version = 2, exportSchema = false)
+@Database(entities = {Vacation.class, Excursion.class}, version = 5, exportSchema = false)
 public abstract class VacationDatabaseBuilder extends RoomDatabase {
     public abstract VacationDAO vacationDAO();
     public abstract ExcursionDAO excursionDAO();
