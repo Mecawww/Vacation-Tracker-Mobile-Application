@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.d308vacation.Database.Repository;
 import com.example.d308vacation.Entities.Excursion;
+import com.example.d308vacation.Utils.InputSanitizer;
 import com.example.d308vacation.R;
 
 import java.text.SimpleDateFormat;
@@ -158,8 +159,8 @@ public class ExcursionDetails extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.excursionsave) {
-            String title = editTitle.getText().toString();
-            String date = editDate.getText().toString();
+            String title = InputSanitizer.sanitize(editTitle.getText().toString());
+            String date = InputSanitizer.sanitize(editDate.getText().toString());
 
             if (!validateDate(date)) return true;
 

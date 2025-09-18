@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.d308vacation.Database.Repository;
 import com.example.d308vacation.Entities.Excursion;
 import com.example.d308vacation.Entities.Vacation;
+import com.example.d308vacation.Utils.InputSanitizer;
 import com.example.d308vacation.R;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -122,9 +123,9 @@ public class VacationDetails extends AppCompatActivity {
         repository = new Repository(getApplication());
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(
                 this,
-                        vacationID,
-                        editStartDate.getText().toString(),
-                        editEndDate.getText().toString()
+                vacationID,
+                editStartDate.getText().toString(),
+                editEndDate.getText().toString()
         );
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -229,11 +230,19 @@ public class VacationDetails extends AppCompatActivity {
                 if (repository.getmAllVacations().size() == 0) vacationID = 1;
                 else
                     vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() - 1).getVacationID() + 1;
-                vacation = new Vacation(vacationID, editTitle.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
+                vacation = new Vacation(vacationID,
+                        InputSanitizer.sanitize(editTitle.getText().toString()),
+                        InputSanitizer.sanitize(editHotel.getText().toString()),
+                        InputSanitizer.sanitize(editStartDate.getText().toString()),
+                        InputSanitizer.sanitize(editEndDate.getText().toString()));
                 repository.insert(vacation);
                 this.finish();
             } else {
-                vacation = new Vacation(vacationID, editTitle.getText().toString(), editHotel.getText().toString(), editStartDate.getText().toString(), editEndDate.getText().toString());
+                vacation = new Vacation(vacationID,
+                        InputSanitizer.sanitize(editTitle.getText().toString()),
+                        InputSanitizer.sanitize(editHotel.getText().toString()),
+                        InputSanitizer.sanitize(editStartDate.getText().toString()),
+                        InputSanitizer.sanitize(editEndDate.getText().toString()));
                 repository.update(vacation);
                 this.finish();
             }
