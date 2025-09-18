@@ -3,8 +3,10 @@ package com.example.d308vacation.Database;
 import android.app.Application;
 
 import com.example.d308vacation.Entities.Excursion;
+import com.example.d308vacation.Entities.User;
 import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.dao.ExcursionDAO;
+import com.example.d308vacation.dao.UserDAO;
 import com.example.d308vacation.dao.VacationDAO;
 
 import java.util.List;
@@ -15,6 +17,7 @@ import java.util.concurrent.Executors;
 public class Repository {
     private ExcursionDAO mExcursionDAO;
     private VacationDAO mVacationDAO;
+    private UserDAO userDAO;
 
     private List<Vacation> mAllVacations;
     private List<Excursion> mAllExcursions;
@@ -26,6 +29,7 @@ public class Repository {
         VacationDatabaseBuilder db = VacationDatabaseBuilder.getDatabase(application);
         mExcursionDAO = db.excursionDAO();
         mVacationDAO = db.vacationDAO();
+        userDAO = db.userDAO();
     }
 
     public List<Vacation>getmAllVacations() {
@@ -129,5 +133,20 @@ public class Repository {
         } catch(InterruptedException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public void insertUser(User user) {
+        databaseExecutor.execute(() -> userDAO.insert(user));
+    }
+
+    public void validateUser(String email, String password, UserCallback callback) {
+        databaseExecutor.execute(() -> {
+            User user = userDAO.getUser(email, password);
+            callback.onResult(user);
+        });
+    }
+
+    public interface UserCallback {
+        void onResult(User user);
     }
 }
