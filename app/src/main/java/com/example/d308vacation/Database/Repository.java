@@ -2,6 +2,8 @@ package com.example.d308vacation.Database;
 
 import android.app.Application;
 
+import androidx.lifecycle.LiveData;
+
 import com.example.d308vacation.Entities.Excursion;
 import com.example.d308vacation.Entities.User;
 import com.example.d308vacation.Entities.Vacation;
@@ -15,14 +17,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Repository {
+
     private ExcursionDAO mExcursionDAO;
     private VacationDAO mVacationDAO;
     private UserDAO userDAO;
 
-    private List<Vacation> mAllVacations;
-    private List<Excursion> mAllExcursions;
-
-    private static int NUMBER_OF_THREADS = 4;
+    private static final int NUMBER_OF_THREADS = 4;
     static final ExecutorService databaseExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
 
     public Repository(Application application){
@@ -32,107 +32,42 @@ public class Repository {
         userDAO = db.userDAO();
     }
 
-    public List<Vacation>getmAllVacations() {
-        databaseExecutor.execute(() ->{
-            mAllVacations = mVacationDAO.getAllVacations();
-        });
-        try {
-            Thread.sleep(1000);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        return mAllVacations;
+
+    public LiveData<List<Vacation>> getAllVacations() {
+        return mVacationDAO.getAllVacations();
     }
 
-
-    public void insert (Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            mVacationDAO.insert(vacation);
-        });
-        try{
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+    public void insert(Vacation vacation) {
+        databaseExecutor.execute(() -> mVacationDAO.insert(vacation));
     }
-
 
     public void update(Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            mVacationDAO.update(vacation);
-        });
-        try{
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        databaseExecutor.execute(() -> mVacationDAO.update(vacation));
     }
 
     public void delete(Vacation vacation) {
-        databaseExecutor.execute(() -> {
-            mVacationDAO.delete(vacation);
-        });
-        try{
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        databaseExecutor.execute(() -> mVacationDAO.delete(vacation));
     }
 
-    public List<Excursion> getmAllExcursions() {
-        databaseExecutor.execute(() -> {
-            mAllExcursions = mExcursionDAO.getAllExcursions();
-        });
-        try {
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        return mAllExcursions;
+
+    public LiveData<List<Excursion>> getAllExcursions() {
+        return mExcursionDAO.getAllExcursions();
     }
 
-    public List<Excursion> getAssociatedExcursions(int vacationID) {
-        databaseExecutor.execute(() -> {
-            mAllExcursions = mExcursionDAO.getAssociatedExcursions(vacationID);
-        });
-        try {
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        return mAllExcursions;
+    public LiveData<List<Excursion>> getAssociatedExcursions(int vacationID) {
+        return mExcursionDAO.getAssociatedExcursions(vacationID);
     }
+
     public void insert(Excursion excursion) {
-        databaseExecutor.execute(() -> {
-            mExcursionDAO.insert(excursion);
-        });
-        try{
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        databaseExecutor.execute(() -> mExcursionDAO.insert(excursion));
     }
 
     public void update(Excursion excursion) {
-        databaseExecutor.execute(() -> {
-            mExcursionDAO.update(excursion);
-        });
-        try{
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        databaseExecutor.execute(() -> mExcursionDAO.update(excursion));
     }
 
     public void delete(Excursion excursion) {
-        databaseExecutor.execute(() -> {
-            mExcursionDAO.delete(excursion);
-        });
-        try{
-            Thread.sleep(1000);
-        } catch(InterruptedException e) {
-            throw new RuntimeException(e);
-        }
+        databaseExecutor.execute(() -> mExcursionDAO.delete(excursion));
     }
 
     public void insertUser(User user) {

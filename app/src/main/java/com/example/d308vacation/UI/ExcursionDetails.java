@@ -165,17 +165,14 @@ public class ExcursionDetails extends AppCompatActivity {
             if (!validateDate(date)) return true;
 
             Excursion excursion;
-            List<Excursion> currentExcursions = repository.getAssociatedExcursions(vacationID);
-
             if (excursionID == -1) {
                 excursion = new Excursion(title, 0, vacationID, date);
                 repository.insert(excursion);
-                this.finish();
             } else {
                 excursion = new Excursion(title, excursionID, vacationID, date);
                 repository.update(excursion);
-                this.finish();
             }
+            this.finish();
             return true;
         }
 
@@ -186,7 +183,12 @@ public class ExcursionDetails extends AppCompatActivity {
         }
 
         if (item.getItemId() == R.id.excursiondelete) {
-            Excursion excursion = new Excursion(editTitle.getText().toString(), excursionID, vacationID, editDate.getText().toString());
+            Excursion excursion = new Excursion(
+                    editTitle.getText().toString(),
+                    excursionID,
+                    vacationID,
+                    editDate.getText().toString()
+            );
             repository.delete(excursion);
             Toast.makeText(this, "Excursion deleted", Toast.LENGTH_SHORT).show();
             this.finish();

@@ -12,9 +12,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.Observer;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.appcompat.widget.SearchView;
+import androidx.lifecycle.Observer;
 
 import com.example.d308vacation.Database.Repository;
 import com.example.d308vacation.Entities.Excursion;
@@ -26,6 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VacationList extends AppCompatActivity {
+
     private Repository repository;
     private VacationAdapter vacationAdapter;
     private List<Vacation> allVacations = new ArrayList<>();
@@ -37,26 +40,28 @@ public class VacationList extends AppCompatActivity {
         setContentView(R.layout.activity_vacation_list);
 
         FloatingActionButton fab = findViewById(R.id.floatingActionButton);
-        fab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(VacationList.this, VacationDetails.class);
-                startActivity(intent);
-            }
-        });
+        fab.setOnClickListener(v -> startActivity(new Intent(VacationList.this, VacationDetails.class)));
 
         RecyclerView recyclerView = findViewById(R.id.recyclerview);
-        repository = new Repository(getApplication());
-        allVacations = repository.getmAllVacations();
         vacationAdapter = new VacationAdapter(this);
         recyclerView.setAdapter(vacationAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        vacationAdapter.setVacations(allVacations);
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });
+
+        repository = new Repository(getApplication());
+
+
+        repository.getAllVacations().observe(this, new Observer<List<Vacation>>() {
+            @Override
+            public void onChanged(List<Vacation> vacations) {
+                allVacations = vacations != null ? vacations : new ArrayList<>();
+                vacationAdapter.setVacations(allVacations);
+            }
         });
     }
 
@@ -88,8 +93,8 @@ public class VacationList extends AppCompatActivity {
     private void filterVacations(String query) {
         List<Vacation> filteredList = new ArrayList<>();
         for (Vacation vacation : allVacations) {
-            if (vacation.getVacationTitle().toLowerCase().contains(query.toLowerCase()) ||
-                vacation.getVacationHotel().toLowerCase().contains(query.toLowerCase())) {
+            if (vacation.getTitle().toLowerCase().contains(query.toLowerCase()) ||
+                    vacation.getVacationHotel().toLowerCase().contains(query.toLowerCase())) {
                 filteredList.add(vacation);
             }
         }
@@ -97,40 +102,21 @@ public class VacationList extends AppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        allVacations = repository.getmAllVacations();
-        vacationAdapter.setVacations(allVacations);
-    }
-
-    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if(item.getItemId()==R.id.sample) {
-            repository = new Repository(getApplication());
-            //Toast.makeText(VacationList.this,"input sample data",Toast.LENGTH_LONG).show();
-            Vacation vacation = new Vacation(0, "Japan", "Hyatt", "08/15/2025", "08/25/2025");
-            repository.insert(vacation);
-            vacation = new Vacation(0, "Maldives", "Marriott", "03/01/2026", "03/10/2026");
-            repository.insert(vacation);
-            Excursion excursion = new Excursion("Snorkeling", 0, 1, "08/20/2025");
-            repository.insert(excursion);
-            excursion = new Excursion("Guided Tour", 0, 2, "03/04/2026");
-            repository.insert(excursion);
+            Vacation vacation1 = new Vacation(0, "Japan", "Hyatt", "08/15/2025", "08/25/2025");
+            repository.insert(vacation1);
+            Vacation vacation2 = new Vacation(0, "Maldives", "Marriott", "03/01/2026", "03/10/2026");
+            repository.insert(vacation2);
 
-            allVacations = repository.getmAllVacations();
-            vacationAdapter.setVacations(allVacations);
             return true;
         }
+
         if(item.getItemId()==android.R.id.home){
             this.finish();
             return true;
         }
 
-        if(item.getItemId()== R.id.action_report) {
-            Intent intent = new Intent(VacationList.this, ReportActivity.class);
-            startActivity(intent);
-            return true;
-        }
-        return true;
+        return super.onOptionsItemSelected(item);
     }
 }

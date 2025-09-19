@@ -8,17 +8,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.d308vacation.Database.Repository;
-import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.R;
 
 import java.text.SimpleDateFormat;
-import java.util.List;
 import java.util.Locale;
 import java.util.Date;
 
 public class ReportActivity extends AppCompatActivity {
 
     private Repository repository;
+    private ReportAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,10 +32,13 @@ public class ReportActivity extends AppCompatActivity {
         timestampView.setText("Created on: " + currentTime);
 
         repository = new Repository(getApplication());
-        List<Vacation> allVacations = repository.getmAllVacations();
 
-        ReportAdapter adapter = new ReportAdapter(allVacations);
+        adapter = new ReportAdapter();
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        repository.getAllVacations().observe(this, vacations -> {
+            adapter.setVacations(vacations);
+        });
     }
 }

@@ -54,7 +54,6 @@ public class VacationDetails extends AppCompatActivity {
 
     Repository repository;
 
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -64,8 +63,7 @@ public class VacationDetails extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},
-                        1);
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             }
         }
 
@@ -81,44 +79,29 @@ public class VacationDetails extends AppCompatActivity {
         hotel = getIntent().getStringExtra("hotel");
         startDate = getIntent().getStringExtra("startdate");
         endDate = getIntent().getStringExtra("enddate");
+
         editTitle.setText(title);
         editHotel.setText(hotel);
         editStartDate.setText(startDate);
         editEndDate.setText(endDate);
 
-        editStartDate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showDatePickerDialog(editStartDate);
-            }
-        });
+        editStartDate.setOnClickListener(v -> showDatePickerDialog(editStartDate));
+        editEndDate.setOnClickListener(v -> showDatePickerDialog(editEndDate));
 
-        editEndDate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showDatePickerDialog(editEndDate);
-            }
-        });
-
-
-        fab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(VacationDetails.this, ExcursionDetails.class);
-                intent.putExtra("vacationID", vacationID);
-                intent.putExtra("vacationStart", editStartDate.getText().toString());
-                intent.putExtra("vacationEnd", editEndDate.getText().toString());
-                startActivity(intent);
-            }
+        fab.setOnClickListener(v -> {
+            Intent intent = new Intent(VacationDetails.this, ExcursionDetails.class);
+            intent.putExtra("vacationID", vacationID);
+            intent.putExtra("vacationStart", editStartDate.getText().toString());
+            intent.putExtra("vacationEnd", editEndDate.getText().toString());
+            startActivity(intent);
         });
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
-
-
         });
+
         RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
         repository = new Repository(getApplication());
         final ExcursionAdapter excursionAdapter = new ExcursionAdapter(
@@ -129,23 +112,19 @@ public class VacationDetails extends AppCompatActivity {
         );
         recyclerView.setAdapter(excursionAdapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        List<Excursion> filteredExcursions = new ArrayList<>();
-        for (Excursion e : repository.getmAllExcursions()) {
-            if (e.getVacationID() == vacationID) filteredExcursions.add(e);
-        }
-        excursionAdapter.setExcursions(filteredExcursions);
+
+        repository.getAssociatedExcursions(vacationID).observe(this, excursions -> {
+            excursionAdapter.setExcursions(excursions);
+        });
     }
 
     private void showDatePickerDialog(final EditText target) {
         final Calendar calendar = Calendar.getInstance();
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(this,
-                new DatePickerDialog.OnDateSetListener() {
-                    @Override
-                    public void onDateSet(DatePicker view, int year, int month, int dayOfMonth) {
-                        String date = String.format("%02d/%02d/%04d", month + 1, dayOfMonth, year);
-                        target.setText(date);
-                    }
+                (view, year, month, dayOfMonth) -> {
+                    String date = String.format("%02d/%02d/%04d", month + 1, dayOfMonth, year);
+                    target.setText(date);
                 },
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
@@ -155,6 +134,7 @@ public class VacationDetails extends AppCompatActivity {
         datePickerDialog.show();
     }
 
+    @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_vacation_details, menu);
         return true;
@@ -215,9 +195,9 @@ public class VacationDetails extends AppCompatActivity {
         }
     }
 
+    @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.vacationsave) {
-
             String start = editStartDate.getText().toString();
             String end = editEndDate.getText().toString();
 
@@ -227,25 +207,25 @@ public class VacationDetails extends AppCompatActivity {
 
             Vacation vacation;
             if (vacationID == -1) {
-                if (repository.getmAllVacations().size() == 0) vacationID = 1;
-                else
-                    vacationID = repository.getmAllVacations().get(repository.getmAllVacations().size() - 1).getVacationID() + 1;
-                vacation = new Vacation(vacationID,
+                vacation = new Vacation(
+                        0, // Room auto-generates ID
                         InputSanitizer.sanitize(editTitle.getText().toString()),
                         InputSanitizer.sanitize(editHotel.getText().toString()),
                         InputSanitizer.sanitize(editStartDate.getText().toString()),
-                        InputSanitizer.sanitize(editEndDate.getText().toString()));
+                        InputSanitizer.sanitize(editEndDate.getText().toString())
+                );
                 repository.insert(vacation);
-                this.finish();
             } else {
-                vacation = new Vacation(vacationID,
+                vacation = new Vacation(
+                        vacationID,
                         InputSanitizer.sanitize(editTitle.getText().toString()),
                         InputSanitizer.sanitize(editHotel.getText().toString()),
                         InputSanitizer.sanitize(editStartDate.getText().toString()),
-                        InputSanitizer.sanitize(editEndDate.getText().toString()));
+                        InputSanitizer.sanitize(editEndDate.getText().toString())
+                );
                 repository.update(vacation);
-                this.finish();
             }
+            this.finish();
             return true;
         }
 
@@ -254,29 +234,22 @@ public class VacationDetails extends AppCompatActivity {
             vacationNotify(editEndDate.getText().toString(), editTitle.getText().toString(), "End");
 
             Toast.makeText(this, "Vacation Notification Set!", Toast.LENGTH_SHORT).show();
-
             return true;
         }
 
         if (item.getItemId() == R.id.vacationdelete) {
-            List<Excursion> excursions = repository.getmAllExcursions();
-            boolean hasExcursion = false;
-            for (Excursion e : excursions) {
-                if (e.getVacationID() == vacationID) {
-                    hasExcursion = true;
-                    break;
+            repository.getAssociatedExcursions(vacationID).observe(this, excursions -> {
+                if (excursions != null && !excursions.isEmpty()) {
+                    Toast.makeText(this,
+                            "Unable to delete, vacation has an associated excursion.",
+                            Toast.LENGTH_LONG).show();
+                } else {
+                    Vacation vacation = new Vacation(vacationID, title, hotel, startDate, endDate);
+                    repository.delete(vacation);
+                    Toast.makeText(this, "Vacation deleted", Toast.LENGTH_SHORT).show();
+                    this.finish();
                 }
-            }
-
-            if (hasExcursion) {
-                Toast.makeText(this, "Unable to delete, vacation has an associated excursion.",
-                        Toast.LENGTH_LONG).show();
-            } else {
-                Vacation vacation = new Vacation(vacationID, title, hotel, startDate, endDate);
-                repository.delete(vacation);
-                Toast.makeText(this, "Vacation deleted", Toast.LENGTH_SHORT).show();
-                this.finish();
-            }
+            });
             return true;
         }
 
@@ -293,24 +266,7 @@ public class VacationDetails extends AppCompatActivity {
             startActivity(Intent.createChooser(shareIntent, "Share Vacation Information"));
             return true;
         }
+
         return super.onOptionsItemSelected(item);
     }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-
-        List<Excursion> filteredExcursions = new ArrayList<>();
-        for (Excursion e : repository.getmAllExcursions()) {
-            if (e.getVacationID() == vacationID) {
-                filteredExcursions.add(e);
-            }
-        }
-
-        RecyclerView recyclerView = findViewById(R.id.excursionrecyclerview);
-        ExcursionAdapter excursionAdapter = new ExcursionAdapter(this, vacationID, startDate, endDate);
-        recyclerView.setAdapter(excursionAdapter);
-        excursionAdapter.setExcursions(filteredExcursions);
-    }
-
 }

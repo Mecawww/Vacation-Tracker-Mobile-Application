@@ -11,14 +11,22 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.d308vacation.Entities.Vacation;
 import com.example.d308vacation.R;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportViewHolder> {
 
-    private final List<Vacation> vacations;
+    private final List<Vacation> vacations = new ArrayList<>();
 
-    public ReportAdapter(List<Vacation> vacations) {
-        this.vacations = vacations;
+    public ReportAdapter() {
+    }
+
+    public void setVacations(List<Vacation> newVacations) {
+        vacations.clear();
+        if (newVacations != null) {
+            vacations.addAll(newVacations);
+        }
+        notifyDataSetChanged();
     }
 
     public static class ReportViewHolder extends RecyclerView.ViewHolder {
@@ -36,20 +44,18 @@ public class ReportAdapter extends RecyclerView.Adapter<ReportAdapter.ReportView
     @NonNull
     @Override
     public ReportViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View itemView = LayoutInflater.from(parent.getContext()).inflate(R.layout.report_list_item, parent, false);
+        View itemView = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.report_list_item, parent, false);
         return new ReportViewHolder(itemView);
     }
 
-    @NonNull
     @Override
     public void onBindViewHolder(@NonNull ReportViewHolder holder, int position) {
-
         Vacation vacation = vacations.get(position);
         holder.title.setText(vacation.getVacationTitle());
         holder.hotel.setText(vacation.getVacationHotel());
         holder.startDate.setText(vacation.getStartDate());
         holder.endDate.setText(vacation.getEndDate());
-
     }
 
     @Override
