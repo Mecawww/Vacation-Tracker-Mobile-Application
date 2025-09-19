@@ -37,8 +37,6 @@ public class ReportActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
-        repository.getAllVacations().observe(this, vacations -> {
-            adapter.setVacations(vacations);
-        });
+        repository.getAllVacations().observe(this, vacations -> adapter.setVacations(vacations));
     }
 }
