@@ -94,7 +94,7 @@ public class ExcursionDetails extends AppCompatActivity {
         datePickerDialog.show();
     }
 
-    private boolean validateDate(String dateStr) {
+    public boolean validateDate(String dateStr) {
         if (dateStr == null || dateStr.isEmpty() || vacationStart == null || vacationEnd == null) {
             Toast.makeText(this, "Date format invalid", Toast.LENGTH_LONG).show();
             return false;
@@ -196,5 +196,13 @@ public class ExcursionDetails extends AppCompatActivity {
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    public void setVacationStart(String start) {
+        this.vacationStart = start;
+    }
+
+    public void setVacationEnd(String end) {
+        this.vacationEnd = end;
     }
 }
